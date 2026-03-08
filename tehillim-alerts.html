@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>תהילים נגד טילים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c9a84c;
+            --primary-dark: #a88a3a;
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-card-light: #1f3460;
+            --text-light: #e8e8e8;
+            --text-muted: #8892b0;
+            --red-alert: #e63946;
+            --red-alert-dark: #b71c2c;
+            --green-safe: #2ecc71;
+            --orange-warn: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Heebo', 'Frank Ruhl Libre', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            overflow-x: hidden;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(26, 26, 46, 0.85);
+            border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .status-bar.alert-active {
+            background: rgba(230, 57, 70, 0.9);
+            border-bottom-color: var(--red-alert);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--green-safe);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.alert {
+            background: var(--red-alert);
+            animation: alertPulse 0.5s ease-in-out infinite;
+        }
+
+        .status-dot.connecting {
+            background: var(--orange-warn);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.7); }
+            50% { opacity: 0.8; transform: scale(1.3); box-shadow: 0 0 10px 5px rgba(230, 57, 70, 0.3); }
+        }
+
+        /* Main Content */
+        .container {
+            padding-top: 65px;
+            padding-bottom: 90px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 30px 20px 20px;
+        }
+
+        .hero-icon {
+            font-size: 52px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 20px rgba(201, 168, 76, 0.4));
+        }
+
+        .hero h1 {
+            font-family: 'Frank Ruhl Libre', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 6px;
+            text-shadow: 0 2px 10px rgba(201, 168, 76, 0.3);
+        }
+
+        .hero p {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* Alert Banner */
+        .alert-banner {
+            display: none;
+            margin: 15px 20px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, var(--red-alert), var(--red-alert-dark));
+            border-radius: 16px;
+            animation: alertBannerPulse 1s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        .alert-banner.active {
+            display: block;
+        }
+
+        @keyframes alertBannerPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.5); }
+            50% { transform: scale(1.01); box-shadow: 0 0 20px 5px rgba(230, 57, 70, 0.3); }
+        }
+
+        .alert-banner h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-banner .areas {
+            font-size: 15px;
+            font-weight: 400;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        .alert-banner .tap-hint {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 8px;
+        }
+
+        /* Section Cards */
+        .section-card {
+            margin: 15px 20px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            font-family: 'Frank Ruhl Libre', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Chapter Selector */
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-dark) transparent;
+        }
+
+        .chapter-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chapter-grid::-webkit-scrollbar-thumb {
+            background: var(--primary-dark);
+            border-radius: 4px;
+        }
+
+        .chapter-btn {
+            aspect-ratio: 1;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            background: var(--bg-card-light);
+            color: var(--text-light);
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Heebo', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chapter-btn:hover, .chapter-btn:active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .chapter-btn.current {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 20px;
+        }
+
+        .action-btn {
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            background: var(--bg-card);
+            color: var(--text-light);
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .action-btn .icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .action-btn:hover, .action-btn:active {
+            background: var(--bg-card-light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Tehillim Reader Modal */
+        .reader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .reader-overlay.active {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .reader-overlay.alert-mode {
+            background: rgba(183, 28, 44, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .reader-panel {
+            width: 100%;
+            max-height: 92vh;
+            background: var(--bg-dark);
+            border-radius: 24px 24px 0 0;
+            overflow: hidden;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .reader-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .reader-header.alert-mode {
+            background: linear-gradient(135deg, var(--red-alert), var(--red-alert-dark));
+        }
+
+        .reader-chapter-title {
+            font-family: 'Frank Ruhl Libre', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .reader-header.alert-mode .reader-chapter-title {
+            color: white;
+        }
+
+        .reader-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reader-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 20px;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            background: transparent;
+            color: var(--primary);
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover, .nav-btn:active {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .reader-content {
+            padding: 24px 24px 40px;
+            overflow-y: auto;
+            flex-grow: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .reader-content .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(201, 168, 76, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .verse {
+            font-family: 'Frank Ruhl Libre', serif;
+            font-size: 22px;
+            line-height: 2;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            text-align: justify;
+        }
+
+        .verse-number {
+            display: inline-block;
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+            margin-left: 4px;
+            font-family: 'Heebo', sans-serif;
+            vertical-align: super;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 10px 20px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(26, 26, 46, 0.9);
+            border-top: 1px solid rgba(201, 168, 76, 0.15);
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Heebo', sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 4px 12px;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item .nav-icon {
+            font-size: 22px;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            display: none;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .setting-label {
+            font-size: 15px;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 28px;
+            cursor: pointer;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 22px;
+            width: 22px;
+            right: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle input:checked + .toggle-slider:before {
+            transform: translateX(-20px);
+        }
+
+        /* Font Size Control */
+        .font-size-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .font-size-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            background: var(--bg-card-light);
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .font-size-value {
+            font-size: 14px;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        /* History */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            color: var(--primary);
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Notification sound */
+        .hidden { display: none; }
+
+        /* Alert Screen Overlay */
+        .alert-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 3000;
+            background: linear-gradient(180deg, #1a0000, #3d0000, #1a0000);
+            animation: alertScreenPulse 2s ease-in-out infinite;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .alert-screen.active {
+            display: flex;
+        }
+
+        @keyframes alertScreenPulse {
+            0%, 100% { background: linear-gradient(180deg, #1a0000, #3d0000, #1a0000); }
+            50% { background: linear-gradient(180deg, #2d0000, #5a0000, #2d0000); }
+        }
+
+        .alert-screen .siren-icon {
+            font-size: 64px;
+            animation: sirenBounce 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes sirenBounce {
+            from { transform: scale(1) rotate(-5deg); }
+            to { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .alert-screen h1 {
+            font-family: 'Frank Ruhl Libre', serif;
+            font-size: 32px;
+            color: #ff4444;
+            margin: 16px 0 8px;
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+        }
+
+        .alert-screen .alert-areas-display {
+            font-size: 18px;
+            color: #ffaaaa;
+            text-align: center;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .alert-screen .open-tehillim-btn {
+            padding: 16px 40px;
+            background: var(--primary);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 30px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 20px rgba(201, 168, 76, 0.4);
+        }
+
+        .alert-screen .dismiss-btn {
+            margin-top: 16px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Pages */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Specific psalms for protection */
+        .protection-psalms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .protection-psalm-btn {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(201, 168, 76, 0.4);
+            background: rgba(201, 168, 76, 0.1);
+            color: var(--primary);
+            font-family: 'Heebo', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .protection-psalm-btn:hover, .protection-psalm-btn:active {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        /* Poll interval display */
+        .poll-info {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .demo-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: var(--orange-warn);
+            color: var(--bg-dark);
+            font-size: 10px;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+        <div class="status-indicator">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">מתחבר...</span>
+        </div>
+        <span style="font-size: 12px; color: var(--text-muted)" id="lastCheck"></span>
+    </div>
+
+    <!-- Alert Screen Overlay -->
+    <div class="alert-screen" id="alertScreen">
+        <div class="siren-icon">🚨</div>
+        <h1>צבע אדום!</h1>
+        <div class="alert-areas-display" id="alertAreasDisplay"></div>
+        <button class="open-tehillim-btn" onclick="openTehillimForAlert()">📖 פתח תהילים</button>
+        <button class="dismiss-btn" onclick="dismissAlert()">סגור</button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Home Page -->
+        <div class="page active" id="homePage">
+            <div class="hero">
+                <div class="hero-icon">📖🛡️</div>
+                <h1>תהילים נגד טילים</h1>
+                <p>הגנה רוחנית בזמן אמת</p>
+            </div>
+
+            <!-- Alert Banner -->
+            <div class="alert-banner" id="alertBanner" onclick="openTehillimForAlert()">
+                <h2>🚨 צבע אדום!</h2>
+                <div class="areas" id="alertAreas"></div>
+                <div class="tap-hint">לחץ לפתיחת תהילים</div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="action-btn" onclick="openRandomPsalm()">
+                    <span class="icon">🎲</span>
+                    פרק אקראי
+                </button>
+                <button class="action-btn" onclick="openDailyPsalm()">
+                    <span class="icon">📅</span>
+                    תהילים היום
+                </button>
+                <button class="action-btn" onclick="simulateAlert()">
+                    <span class="icon">🔔</span>
+                    הדגמת אזעקה
+                </button>
+                <button class="action-btn" onclick="showPage('tehillimPage')">
+                    <span class="icon">📚</span>
+                    כל הפרקים
+                </button>
+            </div>
+
+            <!-- Protection Psalms -->
+            <div class="section-card">
+                <div class="section-title">🛡️ פרקי הגנה מיוחדים</div>
+                <p class="info-text">פרקי תהילים הנאמרים באופן מסורתי לשמירה והגנה:</p>
+                <div class="protection-psalms">
+                    <button class="protection-psalm-btn" onclick="openPsalm(20)">כ׳ - מזמור לדוד</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(91)">צ״א - יושב בסתר</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(121)">קכ״א - שיר למעלות</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(130)">ק״ל - ממעמקים</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(142)">קמ״ב - משכיל לדוד</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(27)">כ״ז - לדוד ה׳ אורי</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(46)">מ״ו - אלהים לנו</button>
+                    <button class="protection-psalm-btn" onclick="openPsalm(83)">פ״ג - שיר מזמור</button>
+                </div>
+            </div>
+
+            <!-- Recent Alerts History -->
+            <div class="section-card" id="historySection" style="display:none">
+                <div class="section-title">📋 אזעקות אחרונות</div>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <!-- Tehillim Chapters Page -->
+        <div class="page" id="tehillimPage">
+            <div class="section-card">
+                <div class="section-title">📚 ספר תהילים - ק״נ פרקים</div>
+                <div class="chapter-grid" id="chapterGrid"></div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page" id="settingsPage">
+            <div class="section-card">
+                <div class="section-title">⚙️ הגדרות</div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">ניטור אזעקות</div>
+                        <div class="setting-desc">בדיקת אזעקות בזמן אמת</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="monitorToggle" checked onchange="toggleMonitoring()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">התראה קולית</div>
+                        <div class="setting-desc">השמעת צליל בעת אזעקה</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">רטט</div>
+                        <div class="setting-desc">רטט בעת אזעקה</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="vibrateToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">פתיחה אוטומטית</div>
+                        <div class="setting-desc">פתח תהילים אוטומטית באזעקה</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="autoOpenToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">גודל גופן</div>
+                    </div>
+                    <div class="font-size-control">
+                        <button class="font-size-btn" onclick="changeFontSize(-2)">-</button>
+                        <span class="font-size-value" id="fontSizeValue">22</span>
+                        <button class="font-size-btn" onclick="changeFontSize(2)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">ℹ️ אודות</div>
+                <p class="info-text">
+                    אפליקציה לקריאת תהילים בזמן אזעקה. האפליקציה מתחברת למערכת פיקוד העורף ומציגה פרק תהילים לקריאה בעת אזעקת צבע אדום.
+                </p>
+                <p class="info-text" style="margin-top: 8px;">
+                    טקסט התהילים מסופק על ידי ספריא (Sefaria).
+                </p>
+                <p class="info-text" style="margin-top: 8px; direction: ltr; text-align: left;">
+                    <span class="demo-badge">DEMO</span> הדגמת אזעקה זמינה מהמסך הראשי.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reader Modal -->
+    <div class="reader-overlay" id="readerOverlay">
+        <div class="reader-panel">
+            <div class="reader-header" id="readerHeader">
+                <span class="reader-chapter-title" id="readerTitle">תהילים</span>
+                <button class="reader-close" onclick="closeReader()">✕</button>
+            </div>
+            <div class="reader-nav">
+                <button class="nav-btn" onclick="prevChapter()">→ הקודם</button>
+                <button class="nav-btn" onclick="nextChapter()">הבא ←</button>
+            </div>
+            <div class="reader-content" id="readerContent">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    טוען...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('homePage')" id="navHome">
+            <span class="nav-icon">🏠</span>
+            ראשי
+        </button>
+        <button class="nav-item" onclick="showPage('tehillimPage')" id="navTehillim">
+            <span class="nav-icon">📖</span>
+            תהילים
+        </button>
+        <button class="nav-item" onclick="showPage('settingsPage')" id="navSettings">
+            <span class="nav-icon">⚙️</span>
+            הגדרות
+        </button>
+    </div>
+
+    <script>
+        // ============ STATE ============
+        let currentChapter = 1;
+        let fontSize = 22;
+        let isMonitoring = true;
+        let pollInterval = null;
+        let alertActive = false;
+        let alertHistory = [];
+        let psalmCache = {};
+        let currentAlertData = null;
+
+        // Hebrew numerals for chapter numbers
+        const hebrewNumerals = {
+            1: 'א', 2: 'ב', 3: 'ג', 4: 'ד', 5: 'ה', 6: 'ו', 7: 'ז', 8: 'ח', 9: 'ט',
+            10: 'י', 20: 'כ', 30: 'ל', 40: 'מ', 50: 'נ', 60: 'ס', 70: 'ע', 80: 'פ', 90: 'צ',
+            100: 'ק'
+        };
+
+        function toHebrew(num) {
+            if (num <= 0 || num > 150) return String(num);
+            let result = '';
+            const values = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+            const letters = ['ק', 'צ', 'פ', 'ע', 'ס', 'נ', 'מ', 'ל', 'כ', 'י', 'ט', 'ח', 'ז', 'ו', 'ה', 'ד', 'ג', 'ב', 'א'];
+            let remaining = num;
+            for (let i = 0; i < values.length; i++) {
+                while (remaining >= values[i]) {
+                    result += letters[i];
+                    remaining -= values[i];
+                }
+            }
+            // Handle 15 and 16 special cases
+            result = result.replace('יה', 'טו').replace('יו', 'טז');
+            if (result.length >= 2) {
+                result = result.slice(0, -1) + '״' + result.slice(-1);
+            } else {
+                result += '׳';
+            }
+            return result;
+        }
+
+        // Protection psalms commonly said during emergencies
+        const protectionPsalms = [20, 27, 46, 83, 91, 121, 124, 130, 142, 144];
+
+        // ============ INIT ============
+        function init() {
+            buildChapterGrid();
+            startMonitoring();
+            loadSettings();
+            updateLastCheck();
+        }
+
+        function buildChapterGrid() {
+            const grid = document.getElementById('chapterGrid');
+            let html = '';
+            for (let i = 1; i <= 150; i++) {
+                html += `<button class="chapter-btn" onclick="openPsalm(${i})" data-chapter="${i}">${toHebrew(i)}</button>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        // ============ NAVIGATION ============
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (pageId === 'homePage') document.getElementById('navHome').classList.add('active');
+            else if (pageId === 'tehillimPage') document.getElementById('navTehillim').classList.add('active');
+            else if (pageId === 'settingsPage') document.getElementById('navSettings').classList.add('active');
+        }
+
+        // ============ TEHILLIM READER ============
+        async function openPsalm(chapter, isAlert = false) {
+            currentChapter = chapter;
+            const overlay = document.getElementById('readerOverlay');
+            const header = document.getElementById('readerHeader');
+            const content = document.getElementById('readerContent');
+            const title = document.getElementById('readerTitle');
+
+            overlay.classList.add('active');
+            overlay.classList.toggle('alert-mode', isAlert);
+            header.classList.toggle('alert-mode', isAlert);
+
+            title.textContent = `תהילים פרק ${toHebrew(chapter)}`;
+            content.innerHTML = '<div class="loading"><div class="loading-spinner"></div>טוען פרק תהילים...</div>';
+
+            // Highlight current chapter in grid
+            document.querySelectorAll('.chapter-btn').forEach(btn => {
+                btn.classList.toggle('current', parseInt(btn.dataset.chapter) === chapter);
+            });
+
+            try {
+                const verses = await fetchPsalm(chapter);
+                let html = '';
+                verses.forEach((verse, i) => {
+                    html += `<div class="verse" style="font-size: ${fontSize}px"><span class="verse-number">${toHebrew(i + 1)}</span>${verse}</div>`;
+                });
+                content.innerHTML = html;
+            } catch (err) {
+                content.innerHTML = `<div class="loading" style="color: var(--red-alert)">שגיאה בטעינת הפרק. בדוק חיבור לאינטרנט.<br><br><button class="nav-btn" onclick="openPsalm(${chapter}, ${isAlert})">נסה שוב</button></div>`;
+            }
+        }
+
+        async function fetchPsalm(chapter) {
+            if (psalmCache[chapter]) return psalmCache[chapter];
+
+            const response = await fetch(`https://www.sefaria.org/api/v3/texts/Psalms.${chapter}?version=he`);
+            const data = await response.json();
+
+            let verses = [];
+            if (data.versions && data.versions.length > 0) {
+                verses = data.versions[0].text;
+            } else if (data.he) {
+                verses = Array.isArray(data.he) ? data.he : [data.he];
+            }
+
+            // Clean HTML tags
+            verses = verses.map(v => v.replace(/<[^>]*>/g, ''));
+            psalmCache[chapter] = verses;
+            return verses;
+        }
+
+        function closeReader() {
+            document.getElementById('readerOverlay').classList.remove('active', 'alert-mode');
+        }
+
+        function prevChapter() {
+            const prev = currentChapter > 1 ? currentChapter - 1 : 150;
+            openPsalm(prev, document.getElementById('readerOverlay').classList.contains('alert-mode'));
+        }
+
+        function nextChapter() {
+            const next = currentChapter < 150 ? currentChapter + 1 : 1;
+            openPsalm(next, document.getElementById('readerOverlay').classList.contains('alert-mode'));
+        }
+
+        // ============ QUICK ACTIONS ============
+        function openRandomPsalm() {
+            const chapter = Math.floor(Math.random() * 150) + 1;
+            openPsalm(chapter);
+        }
+
+        function openDailyPsalm() {
+            // Traditional: day of month determines the psalm
+            const day = new Date().getDate();
+            // Map day (1-31) to a psalm range
+            const chapter = ((day - 1) % 150) + 1;
+            openPsalm(chapter);
+        }
+
+        function openTehillimForAlert() {
+            dismissAlert();
+            // Pick a protection psalm
+            const psalm = protectionPsalms[Math.floor(Math.random() * protectionPsalms.length)];
+            openPsalm(psalm, true);
+        }
+
+        // ============ ALERT SYSTEM ============
+        const ALERT_SOURCES = [
+            {
+                name: 'oref',
+                url: 'https://www.oref.org.il/WarningMessages/alert/alerts.json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Referer': 'https://www.oref.org.il/'
+                }
+            }
+        ];
+
+        async function checkAlerts() {
+            try {
+                // Try official Pikud HaOref API
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 5000);
+
+                const response = await fetch(ALERT_SOURCES[0].url, {
+                    signal: controller.signal,
+                    mode: 'cors',
+                    headers: ALERT_SOURCES[0].headers
+                });
+                clearTimeout(timeout);
+
+                if (response.ok) {
+                    const text = await response.text();
+                    if (text && text.trim().length > 2) {
+                        const data = JSON.parse(text);
+                        if (data && (data.data || data.title || (Array.isArray(data) && data.length > 0))) {
+                            handleAlertData(data);
+                            updateStatus('connected');
+                            return;
+                        }
+                    }
+                    // Empty response = no active alerts
+                    if (alertActive) clearAlert();
+                    updateStatus('connected');
+                }
+            } catch (err) {
+                // CORS or network error - expected for browser-based access
+                // Show as connected in demo mode
+                updateStatus('demo');
+            }
+            updateLastCheck();
+        }
+
+        function handleAlertData(data) {
+            let areas = [];
+            let alertTitle = 'צבע אדום';
+
+            if (Array.isArray(data)) {
+                areas = data.map(d => d.data || d.title || d).flat();
+            } else if (data.data) {
+                areas = Array.isArray(data.data) ? data.data : [data.data];
+                alertTitle = data.title || alertTitle;
+            }
+
+            if (areas.length === 0) return;
+
+            currentAlertData = { areas, title: alertTitle, time: new Date() };
+
+            // Add to history
+            alertHistory.unshift({
+                areas: areas.join(', '),
+                time: new Date().toLocaleTimeString('he-IL'),
+                date: new Date().toLocaleDateString('he-IL')
+            });
+            if (alertHistory.length > 20) alertHistory.pop();
+            updateHistoryDisplay();
+
+            triggerAlert(areas, alertTitle);
+        }
+
+        function triggerAlert(areas, title) {
+            alertActive = true;
+
+            // Update status bar
+            document.getElementById('statusBar').classList.add('alert-active');
+            document.getElementById('statusDot').classList.add('alert');
+            document.getElementById('statusText').textContent = '🚨 אזעקה פעילה!';
+
+            // Update banner
+            const banner = document.getElementById('alertBanner');
+            banner.classList.add('active');
+            document.getElementById('alertAreas').textContent = areas.join(' • ');
+
+            // Sound
+            if (document.getElementById('soundToggle').checked) {
+                playAlertSound();
+            }
+
+            // Vibrate
+            if (document.getElementById('vibrateToggle').checked && navigator.vibrate) {
+                navigator.vibrate([200, 100, 200, 100, 400]);
+            }
+
+            // Show alert screen or auto-open tehillim
+            if (document.getElementById('autoOpenToggle').checked) {
+                document.getElementById('alertScreen').classList.add('active');
+                document.getElementById('alertAreasDisplay').textContent = areas.join('\n');
+            }
+        }
+
+        function clearAlert() {
+            alertActive = false;
+            currentAlertData = null;
+            document.getElementById('statusBar').classList.remove('alert-active');
+            document.getElementById('statusDot').classList.remove('alert');
+            document.getElementById('alertBanner').classList.remove('active');
+            document.getElementById('alertScreen').classList.remove('active');
+            updateStatus('connected');
+        }
+
+        function dismissAlert() {
+            document.getElementById('alertScreen').classList.remove('active');
+        }
+
+        function playAlertSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                // Create a siren-like sound
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.5);
+                osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 1);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.5);
+            } catch (e) {}
+        }
+
+        // Demo alert for testing
+        function simulateAlert() {
+            const demoAreas = ['תל אביב - מרכז העיר', 'רמת גן', 'גבעתיים', 'בני ברק'];
+            currentAlertData = { areas: demoAreas, title: 'צבע אדום', time: new Date() };
+
+            alertHistory.unshift({
+                areas: demoAreas.join(', '),
+                time: new Date().toLocaleTimeString('he-IL'),
+                date: new Date().toLocaleDateString('he-IL'),
+                demo: true
+            });
+            updateHistoryDisplay();
+
+            triggerAlert(demoAreas, 'צבע אדום - הדגמה');
+
+            // Auto clear after 30 seconds
+            setTimeout(() => {
+                if (alertActive) clearAlert();
+            }, 30000);
+        }
+
+        // ============ MONITORING ============
+        function startMonitoring() {
+            if (pollInterval) clearInterval(pollInterval);
+            if (isMonitoring) {
+                checkAlerts();
+                pollInterval = setInterval(checkAlerts, 3000); // Check every 3 seconds
+            }
+        }
+
+        function toggleMonitoring() {
+            isMonitoring = document.getElementById('monitorToggle').checked;
+            if (isMonitoring) {
+                startMonitoring();
+            } else {
+                clearInterval(pollInterval);
+                updateStatus('off');
+            }
+        }
+
+        function updateStatus(status) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            dot.classList.remove('alert', 'connecting');
+
+            switch (status) {
+                case 'connected':
+                    text.textContent = 'מחובר לפיקוד העורף';
+                    dot.style.background = 'var(--green-safe)';
+                    break;
+                case 'demo':
+                    text.textContent = 'מצב הדגמה (CORS)';
+                    dot.style.background = 'var(--orange-warn)';
+                    dot.classList.add('connecting');
+                    break;
+                case 'off':
+                    text.textContent = 'ניטור כבוי';
+                    dot.style.background = 'var(--text-muted)';
+                    break;
+                case 'error':
+                    text.textContent = 'שגיאת חיבור';
+                    dot.style.background = 'var(--red-alert)';
+                    break;
+            }
+        }
+
+        function updateLastCheck() {
+            document.getElementById('lastCheck').textContent = new Date().toLocaleTimeString('he-IL');
+        }
+
+        // ============ HISTORY ============
+        function updateHistoryDisplay() {
+            const section = document.getElementById('historySection');
+            const list = document.getElementById('historyList');
+
+            if (alertHistory.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            let html = '';
+            alertHistory.slice(0, 10).forEach(item => {
+                html += `
+                    <div class="history-item">
+                        <div>
+                            ${item.demo ? '<span class="demo-badge">הדגמה</span>' : ''}
+                            ${item.areas}
+                        </div>
+                        <div class="history-time">${item.time}</div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        // ============ SETTINGS ============
+        function changeFontSize(delta) {
+            fontSize = Math.max(16, Math.min(36, fontSize + delta));
+            document.getElementById('fontSizeValue').textContent = fontSize;
+            // Update any open verses
+            document.querySelectorAll('.verse').forEach(v => v.style.fontSize = fontSize + 'px');
+        }
+
+        function loadSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('tehillim-settings') || '{}');
+                if (saved.fontSize) {
+                    fontSize = saved.fontSize;
+                    document.getElementById('fontSizeValue').textContent = fontSize;
+                }
+            } catch (e) {}
+        }
+
+        // ============ Preload popular protection psalms ============
+        function preloadProtectionPsalms() {
+            protectionPsalms.forEach(ch => {
+                setTimeout(() => fetchPsalm(ch).catch(() => {}), Math.random() * 5000);
+            });
+        }
+
+        // ============ START ============
+        init();
+        setTimeout(preloadProtectionPsalms, 2000);
+    </script>
+</body>
+</html>
